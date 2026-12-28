@@ -41,13 +41,53 @@ class Enquiry(db.Model):
 
 def create_app():
     app = Flask(__name__)
+
+    # Database configuration
+    database_url = os.getenv(
+        'DATABASE_URL',
+        'sqlite:///acadex.db'
+    )
+
+    # Use Psycopg 3 for PostgreSQL
+    if database_url.startswith('postgres://'):
+        database_url = database_url.replace(
+            'postgres://',
+            'postgresql+psycopg://',
+            1
+        )
+    elif database_url.startswith('postgresql://'):
+        database_url = database_url.replace(
+            'postgresql://',
+            'postgresql+psycopg://',
+            1
+        )
+
     app.config.update(
-        SECRET_KEY=os.getenv('SECRET_KEY', 'dev-only-change-me'),
-        JWT_SECRET_KEY=os.getenv('JWT_SECRET_KEY', 'dev-jwt-only-change-me'),
+        SECRET_KEY=os.getenv('SECRET_KEY'),
+        JWT_SECRET_KEY=os.getenv('JWT_SECRET_KEY'),
         JWT_ACCESS_TOKEN_EXPIRES=timedelta(hours=8),
-        SQLALCHEMY_DATABASE_URI=os.getenv('DATABASE_URL', 'sqlite:///acadex.db'),
+        SQLALCHEMY_DATABASE_URI=database_url,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
+
+    origins = [
+        x.strip()
+        for x in os.getenv(
+            'FRONTEND_ORIGIN',
+            'http://localhost:5173'
+        ).split(',')
+    ]
+
+    CORS(
+        app,
+        resources={r'/api/*': {'origins': origins}},
+        allow_headers=['Content-Type', 'Authorization']
+    )
+
+    db.init_app(app)
+    jwt.init_app(app)
+
+    # Keep the rest of your existing routes and code below unchanged.
     origins = [x.strip() for x in os.getenv('FRONTEND_ORIGIN', 'http://localhost:5173').split(',')]
     CORS(app, resources={r'/api/*': {'origins': origins}}, allow_headers=['Content-Type','Authorization'])
     db.init_app(app); jwt.init_app(app)
