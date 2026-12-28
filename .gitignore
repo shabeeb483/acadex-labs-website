@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.DS_Storebackend/.env
+backend/venv/
+backend/__pycache__/
+*.db
+.env
+backend/.env
+backend/venv/
+backend/__pycache__/
+backend/instance/*.db
+node_modules/
+dist/
