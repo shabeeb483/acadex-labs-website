@@ -87,11 +87,6 @@ def create_app():
     db.init_app(app)
     jwt.init_app(app)
 
-    # Keep the rest of your existing routes and code below unchanged.
-    origins = [x.strip() for x in os.getenv('FRONTEND_ORIGIN', 'http://localhost:5173').split(',')]
-    CORS(app, resources={r'/api/*': {'origins': origins}}, allow_headers=['Content-Type','Authorization'])
-    db.init_app(app); jwt.init_app(app)
-
     @app.get('/api/health')
     def health(): return jsonify({'status':'ok','service':'Acadex Labs API'})
 
